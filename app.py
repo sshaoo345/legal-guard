@@ -51,7 +51,22 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 load_css("styles.css")
-
+# 简易访问口令校验
+app_pwd = ""
+try:
+    app_pwd = str(st.secrets.get("APP_PASSWORD", "")).strip()
+except Exception:
+    pass
+if app_pwd:
+    if not st.session_state.get("auth_passed", False):
+        input_pwd = st.text_input("请输入访问口令", type="password")
+        if st.button("进入平台", type="primary"):
+            if input_pwd == app_pwd:
+                st.session_state["auth_passed"] = True
+                st.rerun()
+            else:
+                st.error("口令不正确，请重试。")
+        st.stop()
 @st.cache_resource
 def init_resources():
     embed_model = SentenceTransformer("BAAI/bge-small-zh-v1.5")
